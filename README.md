@@ -48,6 +48,29 @@ The response includes `totalItems` (count from the upstream list before filterin
 - **Caching:** 15 seconds (by full request URI, query string, `Authorization`, and impersonation headers)
 - **Local dev:** set `APP_ENV=dev` for plain HTTP on port `8080`
 
+### `GET /api/v1/migration-targets`
+
+Forwards migration-target recommendation requests to the MTV migration advisor service.
+
+- **Authorization:** Bearer token in the `Authorization` header (required)
+- **Upstream:** `MTV_ADVISOR_URL` (default `http://mtv-advisor-service.open-cluster-management.svc.cluster.local:8082`)
+- **Response:** the MTV advisor response, including candidate clusters and exclusion reasons
+
+### `POST /api/v1/proxy-cclm/ca-exchange`
+
+Forwards trusted CA exchange requests to the MTV migration advisor service.
+
+- **Authorization:** Bearer token in the `Authorization` header (required)
+- **Request body:** JSON containing the source and target managed cluster names
+- **Response:** the MTV advisor CA exchange result
+
+### `GET /api/v1/proxy-cclm/health`
+
+Forwards the MTV migration advisor’s proxy-CCLM health check.
+
+- **Authorization:** none required
+- **Response:** the MTV advisor health result
+
 ## Usage
 
 ### Local development

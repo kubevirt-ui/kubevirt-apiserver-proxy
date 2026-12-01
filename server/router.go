@@ -1,6 +1,7 @@
 package server
 
 import (
+	"net/url"
 	"time"
 
 	cache "github.com/chenyahui/gin-cache"
@@ -12,9 +13,9 @@ import (
 )
 
 const (
-	HealthCacheTime              = 30 * time.Second
-	APICacheTime                 = 15 * time.Second
-	AllowedNamespacesCacheTime   = 2 * time.Minute
+	HealthCacheTime            = 30 * time.Second
+	APICacheTime               = 15 * time.Second
+	AllowedNamespacesCacheTime = 2 * time.Minute
 )
 
 // NewRouter returns the HTTP router used by the proxy process.
@@ -28,6 +29,14 @@ func NewRouter() *gin.Engine {
 	router.GET("/health", cache.CacheByRequestURI(memoryStore, HealthCacheTime), handlers.HealthHandler)
 	router.POST("/apis/allowednamespaces", allowednamespaces.CacheMiddleware(memoryStore, AllowedNamespacesCacheTime), allowednamespaces.Handler)
 	router.GET("/apis/*path", apiProxyCacheMiddleware(memoryStore, APICacheTime), handlers.RequestHandler)
+
+	mtvAdvisorTarget, err := url.Parse(handlers.MTVAdvisorURL())
+	if err != nil {
+		panic(err)
+	}
+	mtvAdvisorProxy := handlers.MTVAdvisorProxy(mtvAdvisorTarget)
+	router.Any("/api/v1/migration-targets", mtvAdvisorProxy)
+	router.Any("/api/v1/proxy-cclm/*path", mtvAdvisorProxy)
 
 	return router
 }
